@@ -9,8 +9,6 @@ import uuid
 from pathlib import Path
 from typing import Any, Optional
 
-import matplotlib
-matplotlib.use("Agg")
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -40,20 +38,39 @@ from perturbations import (
     propagate_long_term,
     simulate_moon_flight_path,
 )
-from plots import (
-    plot_3d_orbit,
-    plot_design_3d_and_2d,
-    plot_element_variations,
-    plot_ground_track,
-)
-from report_generator import (
-    TAB_REPORT_TITLES,
-    _build_solution_blocks,
-    build_latex_report,
-    build_report_text,
-    export_html_report,
-    export_pdf_report,
-)
+
+# Inlined so server startup never pays Matplotlib's heavy import/font-cache cost.
+TAB_REPORT_TITLES = {
+    "tab1": "Flight Path & Two-Body Coupling Analysis Report",
+    "tab2": "Orbit Determination & 3D Reconstruction Report",
+    "tab3": "Time of Flight & Kepler Equation Analysis Report",
+    "tab4": "Impulsive Orbital Maneuvers & Propellant Report",
+    "tab5": "Orbital Perturbations & Long-Term Propagation Report",
+    "all": "Complete Spacecraft Orbit Design & Mission Analysis Report",
+}
+
+_REPORT_MOD = None
+_PLOTS_MOD = None
+
+
+def _load_report_module():
+    global _REPORT_MOD
+    if _REPORT_MOD is None:
+        import matplotlib
+        matplotlib.use("Agg")
+        import report_generator as rg
+        _REPORT_MOD = rg
+    return _REPORT_MOD
+
+
+def _load_plots_module():
+    global _PLOTS_MOD
+    if _PLOTS_MOD is None:
+        import matplotlib
+        matplotlib.use("Agg")
+        import plots as pl
+        _PLOTS_MOD = pl
+    return _PLOTS_MOD
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -180,7 +197,8 @@ def _prepend_impact_to_steps(steps_text: str, impact_block: str) -> str:
 def _get_calc_blocks(sess: dict, tab_key: str) -> list[dict[str, Any]]:
     """Return structured Computer Modern LaTeX solution blocks matching desktop _write_calcs."""
     try:
-        blocks = _build_solution_blocks(sess, scope=tab_key) or []
+        rg = _load_report_module()
+        blocks = rg._build_solution_blocks(sess, scope=tab_key) or []
     except Exception:
         return []
     out: list[dict[str, Any]] = []
@@ -1044,6 +1062,12 @@ def _ensure_scope_data_sync(sess: dict, scope: str) -> None:
 
 
 def _build_figure_builders(sess: dict) -> dict:
+    pl = _load_plots_module()
+    plot_3d_orbit = pl.plot_3d_orbit
+    plot_design_3d_and_2d = pl.plot_design_3d_and_2d
+    plot_element_variations = pl.plot_element_variations
+    plot_ground_track = pl.plot_ground_track
+
     orb = sess["orbit"]
     prev_orb = sess.get("prev_orbit") if sess.get("compare_prev", True) else None
     moon_eff = sess.get("moon_effect")
@@ -1145,14 +1169,19 @@ def _build_figure_builders(sess: dict) -> dict:
 # Routes
 # ---------------------------------------------------------------------------
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def serve_index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"status": "ok"}
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return Response(status_code=204)
 
 
 @app.get("/api/init")
@@ -1503,13 +1532,14 @@ def api_tab5_reset(request: Request):
 def api_tab6_preview(req: PreviewReq, request: Request):
     _, sess = _get_session(request)
     try:
+        rg = _load_report_module()
         scope = req.scope if req.scope in TAB_REPORT_TITLES else "tab1"
         _ensure_scope_data_sync(sess, scope)
         return {
             "scope": scope,
             "title": TAB_REPORT_TITLES[scope],
-            "latex": build_latex_report(sess, scope=scope),
-            "text": build_report_text(sess, scope=scope),
+            "latex": rg.build_latex_report(sess, scope=scope),
+            "text": rg.build_report_text(sess, scope=scope),
         }
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -1523,39 +1553,44 @@ def api_tab6_download(fmt: str, request: Request, scope: str = Query("tab1"), si
     if fmt not in ("pdf", "tex", "html", "txt"):
         raise HTTPException(status_code=400, detail="Format must be pdf, tex, html, or txt")
     try:
+        rg = _load_report_module()
         _ensure_scope_data_sync(sess, scope)
         stem = TAB_REPORT_TITLES[scope].replace(" ", "_").replace("&", "and")
         if fmt == "tex":
-            data = build_latex_report(sess, scope=scope).encode("utf-8")
+            data = rg.build_latex_report(sess, scope=scope).encode("utf-8")
             return Response(
                 content=data,
                 media_type="application/x-tex",
                 headers={"Content-Disposition": f'attachment; filename="{stem}.tex"'},
             )
         if fmt == "txt":
-            data = build_report_text(sess, scope=scope).encode("utf-8")
+            data = rg.build_report_text(sess, scope=scope).encode("utf-8")
             return Response(
                 content=data,
                 media_type="text/plain; charset=utf-8",
                 headers={"Content-Disposition": f'attachment; filename="{stem}.txt"'},
             )
+        import matplotlib.pyplot as plt
         builders = _build_figure_builders(sess)
-        with tempfile.TemporaryDirectory() as td:
-            if fmt == "pdf":
-                out_p = Path(td) / f"{stem}.pdf"
-                export_pdf_report(out_p, sess, builders, scope=scope)
-                return Response(
-                    content=out_p.read_bytes(),
-                    media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
-                )
-            else:
-                out_p = Path(td) / f"{stem}.html"
-                export_html_report(out_p, sess, builders, scope=scope)
-                return Response(
-                    content=out_p.read_bytes(),
-                    media_type="text/html; charset=utf-8",
-                    headers={"Content-Disposition": f'attachment; filename="{stem}.html"'},
-                )
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                if fmt == "pdf":
+                    out_p = Path(td) / f"{stem}.pdf"
+                    rg.export_pdf_report(out_p, sess, builders, scope=scope)
+                    return Response(
+                        content=out_p.read_bytes(),
+                        media_type="application/pdf",
+                        headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
+                    )
+                else:
+                    out_p = Path(td) / f"{stem}.html"
+                    rg.export_html_report(out_p, sess, builders, scope=scope)
+                    return Response(
+                        content=out_p.read_bytes(),
+                        media_type="text/html; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="{stem}.html"'},
+                    )
+        finally:
+            plt.close("all")
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
