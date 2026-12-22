@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spacecraft Orbit Design, Analysis &amp; Mission Planning</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header Chrome -->
+  <header class="header-bar">
+    <div class="header-left">
+      <div class="app-title">Spacecraft Orbit Design, Analysis &amp; Mission Planning</div>
+      <div class="working-tab-lbl" id="workingTabLbl">Working Tab: 1. Flight Path &amp; Two-Body</div>
+    </div>
+    <div class="header-right">
+      <label class="theme-toggle">
+        <input type="checkbox" id="themeToggle" checked />
+        <span id="themeToggleLbl">Dark Mode</span>
+      </label>
+      <button type="button" class="btn btn-primary" id="btnQuickPdf">Quick Save PDF (This Tab)</button>
+      <button type="button" class="btn" id="btnViewLatex">View LaTeX Report &rarr;</button>
+    </div>
+  </header>
+
+  <!-- Segmented Navigation Pill Bar -->
+  <nav class="nav-bar" id="navBar">
+    <button type="button" class="nav-pill active" data-tab="tab1">1. Flight Path</button>
+    <button type="button" class="nav-pill" data-tab="tab2">2. Orbit Det.</button>
+    <button type="button" class="nav-pill" data-tab="tab3">3. Time of Flight</button>
+    <button type="button" class="nav-pill" data-tab="tab4">4. Maneuvers</button>
+    <button type="button" class="nav-pill" data-tab="tab5">5. Perturbations</button>
+    <button type="button" class="nav-pill" data-tab="tab6">6. LaTeX &amp; PDF</button>
+  </nav>
+
+  <!-- Main Tab Host -->
+  <main class="body-host">
+    <!-- TAB 1: FLIGHT PATH & TWO-BODY -->
+    <section class="tab-pane active" id="pane-tab1">
+      <div class="split-layout">
+        <div class="left-col">
+          <div class="ctrl-card">
+            <div class="row-hdr">
+              <label>Flight Path / Spacecraft Preset</label>
+              <button type="button" class="btn btn-sm" id="t1CustomBtn">Custom Path</button>
+            </div>
+            <select class="preset-select" id="t1Preset"></select>
+            <div class="preset-desc" id="t1PresetDesc"></div>
+
+            <!-- Card 1: Instantaneous Flight State -->
+            <div class="sub-card">
+              <div class="sub-card-hdr">
+                <span>Instantaneous Flight State</span>
+                <span class="math" data-tex="(r,\ h,\ v,\ \gamma)"><em>(r, h, v, &gamma;)</em></span>
+              </div>
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Radius <span class="math" data-tex="r\ \mathrm{(km)}">r (km)</span></label><input id="t1-r_km" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Altitude <span class="math" data-tex="h\ \mathrm{(km)}">h (km)</span></label><input id="t1-h_now_km" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Speed <span class="math" data-tex="v\ \mathrm{(km/s)}">v (km/s)</span></label><input id="t1-v_km_s" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Flight Ang <span class="math" data-tex="\gamma\ (^\circ)">&gamma; (&deg;)</span></label><input id="t1-gamma_deg" data-tab="tab1" /></div>
+              </div>
+              <div class="constants-bar" id="t1ConstantsBar">&xi; = — &nbsp; h = — &nbsp; v<sub>circ</sub> = — &nbsp; v<sub>esc</sub> = — km/s</div>
+            </div>
+
+            <!-- Card 2: Coupled Orbital Elements -->
+            <div class="sub-card">
+              <div class="sub-card-hdr">
+                <span>Coupled Orbital Elements (13 synced fields)</span>
+              </div>
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Semi-Major <span class="math" data-tex="a\ \mathrm{(km)}">a (km)</span></label><input id="t1-a_km" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Eccentricity <span class="math" data-tex="e">e</span></label><input id="t1-e" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Perigee Alt <span class="math" data-tex="h_p\ \mathrm{(km)}">h<sub>p</sub> (km)</span></label><input id="t1-hp_km" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Apogee Alt <span class="math" data-tex="h_a\ \mathrm{(km)}">h<sub>a</sub> (km)</span></label><input id="t1-ha_km" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Period <span class="math" data-tex="T\ \mathrm{(min)}">T (min)</span></label><input id="t1-period_min" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Inclination <span class="math" data-tex="i\ (^\circ)">i (&deg;)</span></label><input id="t1-inc_deg" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">RAAN <span class="math" data-tex="\Omega\ (^\circ)">&Omega; (&deg;)</span></label><input id="t1-raan_deg" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">Arg. Perigee <span class="math" data-tex="\omega\ (^\circ)">&omega; (&deg;)</span></label><input id="t1-argp_deg" data-tab="tab1" /></div>
+                <div class="fg"><label class="field-lbl">True Anom. <span class="math" data-tex="\theta\ (^\circ)">&theta; (&deg;)</span></label><input id="t1-nu_deg" data-tab="tab1" /></div>
+                <div class="inline-btns">
+                  <button type="button" class="btn btn-sm" id="t1Circularize">Circularize</button>
+                  <button type="button" class="btn btn-sm" id="t1SolveSso">Solve SSO</button>
+                </div>
+              </div>
+              <div class="slider-row">
+                <span>Scrub <span class="math" data-tex="\theta">&theta;</span>:</span>
+                <input type="range" id="t1NuSlider" min="0" max="360" step="1" value="25" />
+                <span id="t1NuSliderVal" style="width:42px;text-align:right;font-family:Consolas,monospace;">25&deg;</span>
+              </div>
+            </div>
+
+            <div class="color-legend">
+              <span><span class="sw-edit"></span>Edited Input</span>
+              <span><span class="sw-chg"></span>Coupled Auto-Updated</span>
+            </div>
+
+            <div class="tog-row">
+              <label><input type="checkbox" id="t1OverlayPrev" checked /> Overlay Previous</label>
+              <label><input type="checkbox" id="t1MoonToggle" /> Moon Gravity (3rd-Body)</label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="t1ApplyBtn">Apply Coupled Change (Enter)</button>
+              <button type="button" class="btn" id="t1BaselineBtn">Set Baseline</button>
+            </div>
+          </div>
+
+          <div class="calc-card" id="calc-card-tab1">
+            <div class="calc-hdr">
+              <span class="calc-title">Coupled Impact, Two-Body &amp; Lunar Calculations:</span>
+              <div class="calc-actions">
+                <button type="button" class="btn btn-sm" data-zoom="-1">A-</button>
+                <button type="button" class="btn btn-sm" data-zoom="1">A+</button>
+                <button type="button" class="btn btn-sm" data-expand="calc-card-tab1">Expand</button>
+              </div>
+            </div>
+            <div class="calc-body" id="calc-body-tab1"></div>
+          </div>
+        </div>
+        <div id="vp-tab1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ORBIT DETERMINATION -->
+    <section class="tab-pane" id="pane-tab2">
+      <div class="split-layout">
+        <div class="left-col">
+          <div class="ctrl-card">
+            <div class="row-hdr"><label>Observation Preset / Spacecraft</label></div>
+            <select class="preset-select" id="t2Preset"></select>
+
+            <div class="preset-row" style="margin-top:6px;">
+              <label>OD Method:</label>
+              <select id="t2Method">
+                <option value="State Vectors (r, v)">State Vectors (r, v)</option>
+                <option value="Gibbs 3-Position (r1, r2, r3)">Gibbs 3-Position (r1, r2, r3)</option>
+                <option value="Lambert (r1, r2, dt)">Lambert (r1, r2, dt)</option>
+              </select>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-hdr"><span>Observation Inputs (press Enter)</span></div>
+              <div class="grid-1">
+                <div class="fg"><label class="field-lbl">Position <span class="math" data-tex="\mathbf{r}\ \mathrm{or}\ \mathbf{r}_1">r / r<sub>1</sub></span></label><input id="t2-r1" data-tab="tab2" /></div>
+                <div class="fg"><label class="field-lbl">Vector 2 <span class="math" data-tex="\mathbf{v}\ \mathrm{or}\ \mathbf{r}_2">v / r<sub>2</sub></span></label><input id="t2-v_or_r2" data-tab="tab2" /></div>
+                <div class="fg"><label class="field-lbl">Vec 3 / Time <span class="math" data-tex="\mathbf{r}_3\ \mathrm{or}\ \Delta t">r<sub>3</sub> / &Delta;t</span></label><input id="t2-r3_or_dt" data-tab="tab2" /></div>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-hdr"><span>Coupled Solved Orbital Quantities</span></div>
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Radius <span class="math" data-tex="|\mathbf{r}|">|r|</span></label><div class="out-box" id="t2o-r_mag">—</div></div>
+                <div class="fg"><label class="field-lbl">Speed <span class="math" data-tex="|\mathbf{v}|">|v|</span></label><div class="out-box" id="t2o-v_mag">—</div></div>
+                <div class="fg"><label class="field-lbl">Semi-Major <span class="math" data-tex="a">a</span></label><div class="out-box" id="t2o-a_km">—</div></div>
+                <div class="fg"><label class="field-lbl">Eccentricity <span class="math" data-tex="e">e</span></label><div class="out-box" id="t2o-e">—</div></div>
+                <div class="fg"><label class="field-lbl">Perigee <span class="math" data-tex="h_p">h<sub>p</sub></span></label><div class="out-box" id="t2o-hp_km">—</div></div>
+                <div class="fg"><label class="field-lbl">Apogee <span class="math" data-tex="h_a">h<sub>a</sub></span></label><div class="out-box" id="t2o-ha_km">—</div></div>
+                <div class="fg"><label class="field-lbl">Period <span class="math" data-tex="T">T</span></label><div class="out-box" id="t2o-period_min">—</div></div>
+                <div class="fg"><label class="field-lbl">Inclination <span class="math" data-tex="i">i</span></label><div class="out-box" id="t2o-inc_deg">—</div></div>
+                <div class="fg"><label class="field-lbl">RAAN <span class="math" data-tex="\Omega">&Omega;</span></label><div class="out-box" id="t2o-raan_deg">—</div></div>
+                <div class="fg"><label class="field-lbl">Arg. Perigee <span class="math" data-tex="\omega">&omega;</span></label><div class="out-box" id="t2o-argp_deg">—</div></div>
+                <div class="fg"><label class="field-lbl">True Anom. <span class="math" data-tex="\theta">&theta;</span></label><div class="out-box" id="t2o-nu_deg">—</div></div>
+                <div class="fg"><label class="field-lbl">Energy <span class="math" data-tex="\xi">&xi;</span></label><div class="out-box" id="t2o-energy">—</div></div>
+              </div>
+            </div>
+
+            <div class="color-legend">
+              <span><span class="sw-edit"></span>Edited Input</span>
+              <span><span class="sw-chg"></span>Coupled Auto-Updated</span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="t2RunBtn">Determine Orbit (Enter)</button>
+              <button type="button" class="btn" id="t2ResetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="calc-card" id="calc-card-tab2">
+            <div class="calc-hdr">
+              <span class="calc-title">Coupled Impact &amp; Orbit Determination Derivation:</span>
+              <div class="calc-actions">
+                <button type="button" class="btn btn-sm" data-zoom="-1">A-</button>
+                <button type="button" class="btn btn-sm" data-zoom="1">A+</button>
+                <button type="button" class="btn btn-sm" data-expand="calc-card-tab2">Expand</button>
+              </div>
+            </div>
+            <div class="calc-body" id="calc-body-tab2"></div>
+          </div>
+        </div>
+        <div id="vp-tab2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TIME OF FLIGHT -->
+    <section class="tab-pane" id="pane-tab3">
+      <div class="split-layout">
+        <div class="left-col">
+          <div class="ctrl-card">
+            <div class="row-hdr"><label>Spacecraft / Orbit Source</label></div>
+            <select class="preset-select" id="t3Preset"></select>
+
+            <div class="sub-card">
+              <div class="sub-card-hdr">
+                <span>Bidirectional Kepler Inputs</span>
+                <span class="math" data-tex="\Delta t \leftrightarrow \theta_2"><em>&Delta;t &harr; &theta;<sub>2</sub></em></span>
+              </div>
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Semi-Major <span class="math" data-tex="a">a</span></label><input id="t3-a_km" data-tab="tab3" /></div>
+                <div class="fg"><label class="field-lbl">Eccentricity <span class="math" data-tex="e">e</span></label><input id="t3-e" data-tab="tab3" /></div>
+                <div class="fg"><label class="field-lbl">Inclination <span class="math" data-tex="i">i</span></label><input id="t3-inc_deg" data-tab="tab3" /></div>
+                <div class="fg"><label class="field-lbl">RAAN <span class="math" data-tex="\Omega">&Omega;</span></label><input id="t3-raan_deg" data-tab="tab3" /></div>
+                <div class="fg"><label class="field-lbl">Arg. Perigee <span class="math" data-tex="\omega">&omega;</span></label><input id="t3-argp_deg" data-tab="tab3" /></div>
+                <div class="fg"><label class="field-lbl">Initial <span class="math" data-tex="\theta_1">&theta;<sub>1</sub></span></label><input id="t3-nu1_deg" data-tab="tab3" /></div>
+                <div class="fg"><label class="field-lbl">Elapsed <span class="math" data-tex="\Delta t\ \mathrm{(m)}">&Delta;t (m)</span></label><input id="t3-dt_min" data-tab="tab3" /></div>
+                <div class="fg"><label class="field-lbl">Target <span class="math" data-tex="\theta_2">&theta;<sub>2</sub></span></label><input id="t3-nu2_deg" data-tab="tab3" /></div>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-hdr"><span>Coupled Anomalies &amp; States</span></div>
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Period <span class="math" data-tex="T">T</span></label><div class="out-box" id="t3o-period_min">—</div></div>
+                <div class="fg"><label class="field-lbl">Revolutions <span class="math" data-tex="k">k</span></label><div class="out-box" id="t3o-revs">—</div></div>
+                <div class="fg"><label class="field-lbl">Start Rad. <span class="math" data-tex="|\mathbf{r}_1|">|r<sub>1</sub>|</span></label><div class="out-box" id="t3o-r1_km">—</div></div>
+                <div class="fg"><label class="field-lbl">Start Spd. <span class="math" data-tex="|\mathbf{v}_1|">|v<sub>1</sub>|</span></label><div class="out-box" id="t3o-v1_km_s">—</div></div>
+                <div class="fg"><label class="field-lbl">Final Rad. <span class="math" data-tex="|\mathbf{r}_2|">|r<sub>2</sub>|</span></label><div class="out-box" id="t3o-r2_km">—</div></div>
+                <div class="fg"><label class="field-lbl">Final Spd. <span class="math" data-tex="|\mathbf{v}_2|">|v<sub>2</sub>|</span></label><div class="out-box" id="t3o-v2_km_s">—</div></div>
+                <div class="fg"><label class="field-lbl">Ecc. Anom. <span class="math" data-tex="E_2">E<sub>2</sub></span></label><div class="out-box" id="t3o-E2_deg">—</div></div>
+                <div class="fg"><label class="field-lbl">Mean Anom. <span class="math" data-tex="M_2">M<sub>2</sub></span></label><div class="out-box" id="t3o-M2_deg">—</div></div>
+                <div class="fg"><label class="field-lbl">Flight Ang. <span class="math" data-tex="\gamma_2">&gamma;<sub>2</sub></span></label><div class="out-box" id="t3o-gamma2_deg">—</div></div>
+                <div class="fg"><label class="field-lbl">Energy <span class="math" data-tex="\xi">&xi;</span></label><div class="out-box" id="t3o-energy">—</div></div>
+              </div>
+            </div>
+
+            <div class="color-legend">
+              <span><span class="sw-edit"></span>Edited Input</span>
+              <span><span class="sw-chg"></span>Coupled Auto-Updated</span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="t3RunBtn">Solve Kepler Coupling (Enter)</button>
+              <button type="button" class="btn" id="t3ResetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="calc-card" id="calc-card-tab3">
+            <div class="calc-hdr">
+              <span class="calc-title">Coupled Impact, Kepler Newton-Raphson &amp; Lagrangian f, g:</span>
+              <div class="calc-actions">
+                <button type="button" class="btn btn-sm" data-zoom="-1">A-</button>
+                <button type="button" class="btn btn-sm" data-zoom="1">A+</button>
+                <button type="button" class="btn btn-sm" data-expand="calc-card-tab3">Expand</button>
+              </div>
+            </div>
+            <div class="calc-body" id="calc-body-tab3"></div>
+          </div>
+        </div>
+        <div id="vp-tab3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ORBITAL MANEUVERS -->
+    <section class="tab-pane" id="pane-tab4">
+      <div class="split-layout">
+        <div class="left-col">
+          <div class="ctrl-card">
+            <div class="preset-row">
+              <label>Maneuver Strategy:</label>
+              <select id="t4Type">
+                <option value="Combined Transfer">Combined Transfer</option>
+                <option value="Hohmann Transfer">Hohmann Transfer</option>
+                <option value="Bi-Elliptic Transfer">Bi-Elliptic Transfer</option>
+                <option value="Phasing Maneuver">Phasing Maneuver</option>
+                <option value="Simple Plane Change">Simple Plane Change</option>
+              </select>
+            </div>
+            <div class="preset-row"><label>Initial Orbit:</label><select id="t4InitPreset"></select></div>
+            <div class="preset-row"><label>Target Orbit:</label><select id="t4TargPreset"></select></div>
+            <div class="preset-row"><label>Rocket Engine:</label><select id="t4EngPreset"></select></div>
+
+            <div class="sub-card">
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Initial Alt <span class="math" data-tex="h_1">h<sub>1</sub></span></label><input id="t4-alt1" data-tab="tab4" value="300.0" /></div>
+                <div class="fg"><label class="field-lbl">Initial Inc <span class="math" data-tex="i_1">i<sub>1</sub></span></label><input id="t4-inc1" data-tab="tab4" value="28.50" /></div>
+                <div class="fg"><label class="field-lbl">Target Alt <span class="math" data-tex="h_2">h<sub>2</sub></span></label><input id="t4-alt2" data-tab="tab4" value="35786.0" /></div>
+                <div class="fg"><label class="field-lbl">Target Inc <span class="math" data-tex="i_2">i<sub>2</sub></span></label><input id="t4-inc2" data-tab="tab4" value="0.00" /></div>
+                <div class="fg"><label class="field-lbl">Wet Mass <span class="math" data-tex="m_0">m<sub>0</sub></span></label><input id="t4-mass" data-tab="tab4" value="1200.0" /></div>
+                <div class="fg"><label class="field-lbl">Engine <span class="math" data-tex="I_{\mathrm{sp}}">I<sub>sp</sub></span></label><input id="t4-isp" data-tab="tab4" value="311.0" /></div>
+                <div class="fg"><label class="field-lbl">Bi-Elliptic <span class="math" data-tex="h_b">h<sub>b</sub></span></label><input id="t4-rb" data-tab="tab4" value="60000.0" /></div>
+                <div class="fg"><label class="field-lbl">Phase Ang. <span class="math" data-tex="\alpha">&alpha;</span></label><input id="t4-phase" data-tab="tab4" value="30.0" /></div>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Burn 1 <span class="math" data-tex="\Delta v_1">&Delta;v<sub>1</sub></span></label><div class="out-box" id="t4o-dv1_ms">—</div></div>
+                <div class="fg"><label class="field-lbl">Burn 2 <span class="math" data-tex="\Delta v_2">&Delta;v<sub>2</sub></span></label><div class="out-box" id="t4o-dv2_ms">—</div></div>
+                <div class="fg"><label class="field-lbl">Total <span class="math" data-tex="\Delta v">&Delta;v</span></label><div class="out-box" id="t4o-dv_tot_ms">—</div></div>
+                <div class="fg"><label class="field-lbl">Plane Chg. <span class="math" data-tex="\Delta i">&Delta;i</span></label><div class="out-box" id="t4o-plane_deg">—</div></div>
+                <div class="fg"><label class="field-lbl">Transfer <span class="math" data-tex="a_t">a<sub>t</sub></span></label><div class="out-box" id="t4o-at_km">—</div></div>
+                <div class="fg"><label class="field-lbl">Transfer <span class="math" data-tex="e_t">e<sub>t</sub></span></label><div class="out-box" id="t4o-et">—</div></div>
+                <div class="fg"><label class="field-lbl">Duration <span class="math" data-tex="\mathrm{TOF}">TOF</span></label><div class="out-box" id="t4o-tof_min">—</div></div>
+                <div class="fg"><label class="field-lbl">Exhaust <span class="math" data-tex="v_{\mathrm{eff}}">v<sub>eff</sub></span></label><div class="out-box" id="t4o-veff_ms">—</div></div>
+                <div class="fg"><label class="field-lbl">Propellant <span class="math" data-tex="m_p">m<sub>p</sub></span></label><div class="out-box" id="t4o-fuel_kg">—</div></div>
+                <div class="fg"><label class="field-lbl">Dry Mass <span class="math" data-tex="m_f">m<sub>f</sub></span></label><div class="out-box" id="t4o-mf_kg">—</div></div>
+              </div>
+            </div>
+
+            <div class="color-legend">
+              <span><span class="sw-edit"></span>Edited Input</span>
+              <span><span class="sw-chg"></span>Coupled Auto-Updated</span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="t4RunBtn">Calculate Maneuver (Enter)</button>
+              <button type="button" class="btn" id="t4ResetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="calc-card" id="calc-card-tab4">
+            <div class="calc-hdr">
+              <span class="calc-title">Coupled Impact, Maneuver &Delta;V &amp; Ideal Rocket Equation:</span>
+              <div class="calc-actions">
+                <button type="button" class="btn btn-sm" data-zoom="-1">A-</button>
+                <button type="button" class="btn btn-sm" data-zoom="1">A+</button>
+                <button type="button" class="btn btn-sm" data-expand="calc-card-tab4">Expand</button>
+              </div>
+            </div>
+            <div class="calc-body" id="calc-body-tab4"></div>
+          </div>
+        </div>
+        <div id="vp-tab4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PERTURBATIONS & PROPAGATION -->
+    <section class="tab-pane" id="pane-tab5">
+      <div class="split-layout">
+        <div class="left-col">
+          <div class="ctrl-card">
+            <div class="row-hdr"><label>Spacecraft / Orbit Source</label></div>
+            <select class="preset-select" id="t5Preset"></select>
+
+            <div class="sub-card">
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Perigee <span class="math" data-tex="h_p">h<sub>p</sub></span></label><input id="t5-hp_km" data-tab="tab5" value="415.0" /></div>
+                <div class="fg"><label class="field-lbl">Apogee <span class="math" data-tex="h_a">h<sub>a</sub></span></label><input id="t5-ha_km" data-tab="tab5" value="422.0" /></div>
+                <div class="fg"><label class="field-lbl">Inclination <span class="math" data-tex="i">i</span></label><input id="t5-inc_deg" data-tab="tab5" value="51.64" /></div>
+                <div class="fg"><label class="field-lbl">Arg. Perigee <span class="math" data-tex="\omega">&omega;</span></label><input id="t5-argp_deg" data-tab="tab5" value="90.00" /></div>
+                <div class="fg"><label class="field-lbl">RAAN <span class="math" data-tex="\Omega">&Omega;</span></label><input id="t5-raan_deg" data-tab="tab5" value="295.0" /></div>
+                <div class="fg"><label class="field-lbl">Duration <span class="math" data-tex="t_f\ \mathrm{(d)}">t<sub>f</sub> (d)</span></label><input id="t5-days" data-tab="tab5" value="365.0" /></div>
+                <div class="fg"><label class="field-lbl">Mass <span class="math" data-tex="m">m</span></label><input id="t5-mass" data-tab="tab5" value="500.0" /></div>
+                <div class="fg"><label class="field-lbl">Drag Coeff <span class="math" data-tex="C_D">C<sub>D</sub></span></label><input id="t5-cd" data-tab="tab5" value="2.20" /></div>
+                <div class="fg"><label class="field-lbl">Ref. Area <span class="math" data-tex="S">S</span></label><input id="t5-area" data-tab="tab5" value="4.00" /></div>
+                <div class="fg"><label class="field-lbl">SRP Coeff <span class="math" data-tex="C_R">C<sub>R</sub></span></label><input id="t5-cr" data-tab="tab5" value="1.40" /></div>
+              </div>
+            </div>
+
+            <div class="chk-grid">
+              <label><input type="checkbox" id="t5-f-j2" checked /> J2</label>
+              <label><input type="checkbox" id="t5-f-drag" checked /> Drag</label>
+              <label><input type="checkbox" id="t5-f-sun" checked /> Sun</label>
+              <label><input type="checkbox" id="t5-f-moon" checked /> Moon</label>
+              <label><input type="checkbox" id="t5-f-srp" checked /> SRP</label>
+            </div>
+
+            <div class="sub-card">
+              <div class="grid-2">
+                <div class="fg"><label class="field-lbl">Ballistic <span class="math" data-tex="C_B">C<sub>B</sub></span></label><div class="out-box" id="t5o-cb">—</div></div>
+                <div class="fg"><label class="field-lbl">Drag Accel <span class="math" data-tex="|a_{\mathrm{drag}}|">|a<sub>drag</sub>|</span></label><div class="out-box" id="t5o-a_drag">—</div></div>
+                <div class="fg"><label class="field-lbl">Nodal <span class="math" data-tex="\dot{\Omega}_{J_2}">&Omega;&#775;<sub>J2</sub></span></label><div class="out-box" id="t5o-raan_j2">—</div></div>
+                <div class="fg"><label class="field-lbl">Apsidal <span class="math" data-tex="\dot{\omega}_{J_2}">&omega;&#775;<sub>J2</sub></span></label><div class="out-box" id="t5o-argp_j2">—</div></div>
+                <div class="fg"><label class="field-lbl">Lunar <span class="math" data-tex="\dot{\Omega}_m">&Omega;&#775;<sub>m</sub></span></label><div class="out-box" id="t5o-raan_moon">—</div></div>
+                <div class="fg"><label class="field-lbl">SMA Decay <span class="math" data-tex="\Delta a">&Delta;a</span></label><div class="out-box" id="t5o-da_km">—</div></div>
+                <div class="fg"><label class="field-lbl">Final Alt <span class="math" data-tex="h_{p,f}">h<sub>p,f</sub></span></label><div class="out-box" id="t5o-hp_end">—</div></div>
+                <div class="fg"><label class="field-lbl">Final Node <span class="math" data-tex="\Omega_f">&Omega;<sub>f</sub></span></label><div class="out-box" id="t5o-raan_end">—</div></div>
+              </div>
+            </div>
+
+            <div class="color-legend">
+              <span><span class="sw-edit"></span>Edited Input</span>
+              <span><span class="sw-chg"></span>Coupled Auto-Updated</span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="t5RunBtn">Simulate Evolution (Enter)</button>
+              <button type="button" class="btn" id="t5ResetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="calc-card" id="calc-card-tab5">
+            <div class="calc-hdr">
+              <span class="calc-title">Coupled Impact, Secular Drift Rates &amp; Propagation:</span>
+              <div class="calc-actions">
+                <button type="button" class="btn btn-sm" data-zoom="-1">A-</button>
+                <button type="button" class="btn btn-sm" data-zoom="1">A+</button>
+                <button type="button" class="btn btn-sm" data-expand="calc-card-tab5">Expand</button>
+              </div>
+            </div>
+            <div class="calc-body" id="calc-body-tab5"></div>
+          </div>
+        </div>
+        <div id="vp-tab5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: LATEX SOLUTION & AUTO-PDF REPORT -->
+    <section class="tab-pane" id="pane-tab6">
+      <div class="report-bar">
+        <div class="report-bar-left">
+          <label style="font-weight:700;">Report Scope:</label>
+          <select id="t6Scope" class="preset-select" style="width:290px;"></select>
+          <div class="seg-toggle" id="t6ViewToggle">
+            <button type="button" class="active" data-view="latex">LaTeX Solution Code (.tex)</button>
+            <button type="button" data-view="text">Engineering Text</button>
+          </div>
+        </div>
+        <div class="report-bar-right">
+          <button type="button" class="btn" id="t6CopyBtn">Copy LaTeX Code</button>
+          <button type="button" class="btn btn-primary" id="t6PdfBtn">Save Report (Auto-PDF)</button>
+          <button type="button" class="btn" id="t6HtmlBtn">Save HTML</button>
+          <button type="button" class="btn" id="t6TexBtn">Save .tex</button>
+        </div>
+      </div>
+      <div class="report-preview" id="t6Preview">Loading report preview...</div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/viewport.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
